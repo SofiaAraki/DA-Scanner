@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner de Presença SI</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; background: #f4f4f9; }
+        #reader { width: 100%; max-width: 500px; margin: auto; background: white; border-radius: 8px; }
+        .controls { margin: 20px 0; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        select, input { padding: 10px; border-radius: 5px; border: 1px solid #ccc; width: 80%; max-width: 300px; }
+        #status { margin-top: 15px; font-weight: bold; padding: 10px; border-radius: 5px; display: none; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+    <h2>Controle de Presença - DA SI</h2>
+
+    <div class="controls">
+        <input type="text" id="evento" placeholder="Nome do Evento (ex: Semana SI)" value="Semana SI">
+        <select id="tipo">
+            <option value="entrada">ENTRADA</option>
+            <option value="saida">SAÍDA</option>
+        </select>
+        <input type="text" id="monitor" placeholder="Nome do Monitor" value="Monitor">
+    </div>
+
+    <div id="reader"></div>
+    <div id="status"></div>
+
+    <script>
+        const statusDiv = document.getElementById("status");
+        let isScanning = true; // Trava para evitar múltiplos envios do mesmo QR
+
+        function showStatus(msg, isError = false) {
+            statusDiv.innerText = msg;
+            statusDiv.style.display = "block";
+            statusDiv.className = isError ? "error" : "success";
+            setTimeout(() => { statusDiv.style.display = "none"; isScanning = true; }, 3000);
+        }
+
+        function onScanSuccess(decodedText) {
+            if (!isScanning) return;
+            isScanning = false;
+
+            const payload = {
+                ra: decodedText,
+                evento: document.getElementById("evento").value,
+                tipo: document.getElementById("tipo").value,
+                responsavel: document.getElementById("monitor").value
+            };
+
+            fetch("URL_DO_APPS_SCRIPT", {
+                method: "POST",
+                mode: "no-cors", // Necessário para Apps Script em alguns navegadores
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                showStatus("✅ Registrado: " + decodedText);
+                // Beep ou vibração opcional
+                if (navigator.vibrate) navigator.vibrate(100);
+            })
+            .catch(err => {
+                showStatus("❌ Erro ao enviar", true);
+                console.error(err);
+            });
+        }
+
+        let scanner = new Html5QrcodeScanner(
+            "reader", 
+            { fps: 10, qrbox: {width: 250, height: 250} }
+        );
+        
+        scanner.render(onScanSuccess);
+    </script>
+</body>
+</html>
