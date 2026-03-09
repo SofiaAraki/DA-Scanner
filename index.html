@@ -52,7 +52,7 @@
                 responsavel: document.getElementById("monitor").value
             };
 
-            fetch("URL_DO_APPS_SCRIPT", {
+            fetch("https://script.google.com/macros/s/AKfycbxpSRA2cGDBtGEc5BzUdv7TGb_OYV0kNNYYB_7DTNUQLa718sKI9CDGC6FebnfzoixS/exec", {
                 method: "POST",
                 mode: "no-cors", // Necessário para Apps Script em alguns navegadores
                 body: JSON.stringify(payload)
