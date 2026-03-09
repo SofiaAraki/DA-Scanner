@@ -11,7 +11,7 @@ os.makedirs("qrcodes_gerados", exist_ok=True)
 print("Iniciando geração de QR Codes...")
 
 for row in df.itertuples():
-    # Acessa as colunas pelo nome (mais seguro)
+    # Acessa as colunas pelo nome e remove espaços extras
     ra = str(row.RA).strip()
     nome = str(row.Nome).strip()
     
